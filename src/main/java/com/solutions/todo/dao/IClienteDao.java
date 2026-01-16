@@ -12,6 +12,6 @@ public interface IClienteDao extends JpaRepository<Cliente,Integer>{
 	@Query(value = "SELECT COUNT(*) FROM Cliente WHERE Telefono = ?1", nativeQuery = true)
 	public int existeTelefono(String telefono);
 
-	@Query(value = "SELECT COUNT(*) FROM Cliente WHERE Telefono = ?1", nativeQuery = true)
+	@Query(value = "SELECT COUNT(*) FROM Cliente WHERE Email = ?1", nativeQuery = true)
 	public int existeEmail(String email);
 }

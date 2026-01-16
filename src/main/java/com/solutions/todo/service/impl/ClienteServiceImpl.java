@@ -65,14 +65,14 @@ public class ClienteServiceImpl implements IClienteService{
 		
 		// Validar que no se repita el numero de telefono en mas de un cliente
 		if(cliente.getTelefono() != null) {
-			if(clientesDao.existeTelefono(cliente.getTelefono()) > 0 ) {
+			if(clientesDao.existeTelefono(cliente.getTelefono().toString()) > 0 ) {
 				return "Ya existe un cliente con el mismo numero de telefono.";
 			}
 		}
 		
 		// Validar que no se repita el email en mas de un cliente
 		if(cliente.getEmail() != null) {
-			if(clientesDao.existeEmail(cliente.getEmail()) > 0 ) {
+			if(clientesDao.existeEmail(cliente.getEmail().toString()) > 0 ) {
 				return "Ya existe un cliente con el mismo email.";
 			}
 		}

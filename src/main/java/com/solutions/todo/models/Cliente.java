@@ -29,7 +29,7 @@ public class Cliente implements Serializable{
 	private int idCliente;
 
 	@NotNull(message = "no puede estar vacio.")
-	@Column(name = "nombre", unique = true, nullable = false)
+	@Column(name = "nombre", nullable = false)
 	private String nombre;
 	
 	@NotNull(message = "no puede estar vacio.")

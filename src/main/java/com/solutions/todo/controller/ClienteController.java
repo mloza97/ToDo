@@ -37,7 +37,7 @@ public class ClienteController {
 	private static final String JSON_PROD_CONS = "application/json;charset=UTF-8";
 
 	// Constante de LOGGER
-	private static final Logger LOGGER = Logger.getLogger(CatalogoController.class);
+	private static final Logger LOGGER = Logger.getLogger(ClienteController.class);
 
 	@Autowired
 	private IClienteService clientesService;
@@ -297,5 +297,4 @@ public class ClienteController {
 
 		}
 		
-
 }

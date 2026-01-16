@@ -29,7 +29,7 @@ import jakarta.validation.constraints.NotNull;
  * Clase que define un objeto de base de datos
  */
 @Entity
-@Table(name = "Catalogo")
+@Table(name = "Catalogos")
 public class Catalogo implements Serializable{
 
 	private static final long serialVersionUID = 1L;
@@ -50,16 +50,23 @@ public class Catalogo implements Serializable{
 	@NotNull(message = "no puede estar vacio.")
 	@Column(name = "descripcion", nullable = false)
 	private String descripcion;
+	
+	@Column(name = "tipo")
+	private String tipo;
+	
+	@NotNull(message = "no puede estar vacio.")
+	@Column(name = "es_padre", nullable = false)
+	private Boolean esPadre;
 
 	// Relación recursiva: muchos hijos → un padre
 	@JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_padre")
-    private Catalogo padre;
+    private Catalogo idPadre;
 
     // Relación recursiva: un padre → muchos hijos
 	@JsonIgnore
-    @OneToMany(mappedBy = "padre", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "idPadre", cascade = CascadeType.ALL)
     private List<Catalogo> hijos = new ArrayList<>();
     
     @Column(name = "usuario_creacion")
@@ -125,12 +132,25 @@ public class Catalogo implements Serializable{
 		this.descripcion = descripcion;
 	}
 	
-	public Catalogo getPadre() {
-		return padre;
+	
+	public Boolean getEsPadre() {
+		return esPadre;
 	}
 
-	public void setPadre(Catalogo padre) {
-		this.padre = padre;
+	public void setEsPadre(Boolean esPadre) {
+		this.esPadre = esPadre;
+	}
+
+	public void setIdPadre(Catalogo idPadre) {
+		this.idPadre = idPadre;
+	}
+
+	public Catalogo getIdPadre() {
+		return idPadre;
+	}
+
+	public void setPadre(Catalogo idPadre) {
+		this.idPadre = idPadre;
 	}
 
 	public List<Catalogo> getHijos() {
@@ -173,5 +193,12 @@ public class Catalogo implements Serializable{
 		this.fechaModificacion = fechaModificacion;
 	}
 
+	public String getTipo() {
+		return tipo;
+	}
+
+	public void setTipo(String tipo) {
+		this.tipo = tipo;
+	}
 
 }

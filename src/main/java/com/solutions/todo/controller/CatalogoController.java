@@ -22,7 +22,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.solutions.todo.models.Catalogo;
+import com.solutions.todo.dto.CatalogoRequest;
 import com.solutions.todo.service.ICatalogoService;
+import com.solutions.todo.utils.UtilitisService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -43,55 +45,12 @@ public class CatalogoController {
 
 	@Autowired
 	ICatalogoService catalogoService;
-
-	/**
-	 * API que retorna una lista de catalogo sin Filtrar
-	 *
-	 * @return {@link List<Catalogo>} - Lista con los catalogos
-	 */
-	//@ApiOperation(value = "Este metodo es usado para obtener una lista de catalogo")
-	@GetMapping(path ="/obtenerCatalogo",produces = JSON_PROD_CONS)
-	public ResponseEntity<?> obtenerCatalogo(){
-		Map<String, Object> response 	= null;
-		List<Catalogo> lCatalogo 		= null;
-		HttpStatus httpStatus			= null;
-		
-		try {
-			response = new HashMap<>();
-			lCatalogo = new ArrayList<>();
-
-			lCatalogo = catalogoService.obtenerCatalogo();
-
-			if(lCatalogo != null || !lCatalogo.isEmpty()) {
-				response.put("mensaje", "Lista de Catalogo.");
-				response.put("lCatalogo", lCatalogo);
-				httpStatus = HttpStatus.OK;
-			} else {
-				response.put("mensaje", "No hay registros en base de datos.");
-				response.put("lCatalogo", lCatalogo);
-				httpStatus = HttpStatus.NO_CONTENT;
-			}
-
-			return new ResponseEntity<>(response, httpStatus);
-		} catch (Exception e) {
-			LOGGER.error("ERROR UBICACION    :" + CatalogoController.class.getCanonicalName());
-			LOGGER.error("ERROR METODO       :" + "obtenerCatalogo()");
-			LOGGER.error("ERROR MENSAJE      :" + e.getMessage());
-			LOGGER.error("ERROR DESCRIPCION  :", e);
-
-			response.put("mensaje", "Error al hacer la peticion con el servidor, intentelo de nuevo más tarde.");
-			response.put("error", e.getMessage());
-			return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
-		} finally {
-			response 	= null;
-			lCatalogo 	= null;
-			httpStatus	= null;
-		}
-
-	}
+	
+	@Autowired
+	UtilitisService genericMapperService;
 
 	@Operation(summary = "Api que obtiene el catalogo en forma de arbol.")
-	@GetMapping("/catalogoTree/")
+	@GetMapping("/catalogoTree")
 	public ResponseEntity<?> catalogoTree() {
 
 		List<Catalogo> lCatalogo 		= null;
@@ -102,7 +61,7 @@ public class CatalogoController {
 			response = new HashMap<>();
 			lCatalogo = new ArrayList<Catalogo>();
 
-			lCatalogo = catalogoService.catalogoTree(null);
+			lCatalogo = catalogoService.catalogoTree();
 
 			if(lCatalogo != null) {
 				response.put("mensaje", "Exitoso.");
@@ -145,7 +104,7 @@ public class CatalogoController {
 			response = new HashMap<>();
 			lCatalogo = new ArrayList<Catalogo>();
 
-			lCatalogo = catalogoService.catalogoTree(idPadre);
+			lCatalogo = catalogoService.catalogoTreePadre(idPadre);
 
 			if(lCatalogo != null) {
 				response.put("mensaje", "Exitoso.");
@@ -184,20 +143,24 @@ public class CatalogoController {
 	@Operation(summary = "Api que guarda la informacion de un catalogo.")
 	@PostMapping("/guardar")
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<?> guardarCatalogo(@Valid @RequestBody Catalogo catalogo, BindingResult result) {
+	public ResponseEntity<?> guardarCatalogo(@Valid @RequestBody CatalogoRequest catalogoRequest, BindingResult result) {
 
 		Catalogo catalogoNuevo 			= null;
+		Catalogo catalogo 				= null;
+		Catalogo catalogoPadre	 		= null;
 		Map<String, Object> response 	= null;
 		String validar 					= null;
 		List<String> errors 			= null;
 
 		try {
 			catalogoNuevo = new Catalogo();
+			catalogo = new Catalogo();
+			catalogoPadre = new Catalogo();
 			response = new HashMap<>();
 			validar = null;
 			errors 	= new ArrayList<>();
 
-			/////// Start Block Validation Model //////
+			/////// Validacion de la entidad //////
 			if (result.hasErrors()) {
 
 				errors = result.getFieldErrors().stream()
@@ -207,13 +170,37 @@ public class CatalogoController {
 				response.put("errors", errors);
 				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 			}
+			
+			// Mapeamos el DTO a tipo Entidad
+			catalogo.setClave(catalogoRequest.getClave());
+			catalogo.setNombre(catalogoRequest.getNombre());
+			catalogo.setDescripcion(catalogoRequest.getDescripcion());
+			catalogo.setEsPadre(catalogoRequest.getEsPadre());
+			catalogo.setUsuarioCreacion(catalogoRequest.getUsuarioCreacion());
+			
+			// Validamos si vamos a registrar un Padre o un hijo
+			if(!catalogoRequest.getEsPadre() && catalogoRequest.getIdPadre() != null) {
+				// El registro pertenece a un grupo o padre
+				catalogoPadre = catalogoService.obtenerCatalogoID(catalogoRequest.getIdPadre().intValue());
+				if(catalogoPadre != null) {
+					catalogo.setPadre(catalogoPadre);
+					catalogo.setTipo(catalogoPadre.getTipo());
+				} else {
+					response.put("mensaje", "No existe el catalogo padre " + catalogoRequest.getIdPadre().intValue() + ".");
+					return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+				}
+			} else {
+				// El registro sera un grupo o padre
+				catalogo.setTipo(catalogoRequest.getTipo());
+			}
 
+			// Validamos que cumpla las reglas para poder agregar un registro
 			validar = catalogoService.validar(catalogo);
 			if (!validar.equals("Exito")) {
 				response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
 				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 			}
-			/////// End Block Validation Model //////
+			
 
 			/* Mandamos el objeto a guardar */
 			catalogoNuevo = catalogoService.guardarCatalogo(catalogo);
@@ -235,6 +222,8 @@ public class CatalogoController {
 			return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
 		} finally {
 			catalogoNuevo 			= null;
+			catalogo 				= null;
+			catalogoPadre 			= null;
 			response 				= null;
 			validar 				= null;
 			errors 					= null;
@@ -247,50 +236,24 @@ public class CatalogoController {
 		 * @return ResponseEntity<?> retorna un objeto
 		 */
 		@Operation(summary = "Api que modifica la informacion de un catalogo.")
-		@PutMapping("/modificar/{id}")
+		@PutMapping("/modificar")
 		@ResponseStatus(HttpStatus.OK)
-		public ResponseEntity<?> modificarCatalogo(@Valid @RequestBody Catalogo catalogo, BindingResult result, @PathVariable int id) {
+		public ResponseEntity<?> modificarCatalogo(@Valid @RequestBody CatalogoRequest catalogo, BindingResult result) {
 
-			Catalogo catalogoActual 			= null;
+			Catalogo catalogoActual 		= null;
 			Catalogo catalogoNuevo	 		= null;
+			Catalogo catalogoPadre	 		= null;
 			Map<String, Object> response 	= null;
-			String validar 					= null;
 			List<String> errors 			= null;
 
 			try {
 				catalogoActual = new Catalogo();
 				catalogoNuevo = new Catalogo();
+				catalogoPadre = new Catalogo();
 				response = new HashMap<>();
 				errors 	= new ArrayList<>();
-				validar = null;
-
-				// Obtenemos la informacion del catalogo actual, de acuerdo al id
-				catalogoActual = catalogoService.obtenerCatalogoID(id);
 				
-				if(catalogoActual == null) {
-					response.put("mensaje", "Error: no se pudo editar el catalogo ID: "
-							.concat("" + id + "".concat(" no existe en la base de datos!")));
-					return new ResponseEntity<Map<String, Object>>(response, HttpStatus.NOT_FOUND);
-				}
-				
-				if(catalogo.getNombre() != null) {
-					catalogoActual.setNombre(catalogo.getNombre());
-				}
-				if(catalogo.getDescripcion() != null) {
-					catalogoActual.setDescripcion(catalogo.getDescripcion());
-				}
-				if(catalogo.getClave() != null) {
-					catalogoActual.setClave(catalogo.getClave());
-				}
-				if(catalogo.getPadre() != null) {
-					catalogoActual.setPadre(catalogo.getPadre());
-				}
-				if(catalogo.getUsuarioModificacion() != null) {
-					catalogoActual.setUsuarioModificacion(catalogo.getUsuarioModificacion());
-				}
-				
-				
-			    /////// Start Block Validation Model //////
+				/////// Start Block Validation Model //////
 				if (result.hasErrors()) {
 
 					errors = result.getFieldErrors().stream()
@@ -301,13 +264,42 @@ public class CatalogoController {
 					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 				}
 
-				validar = catalogoService.validar(catalogoActual);
-				
-				if (!validar.equals("Exito")) {
-					response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
-					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
-				}
 				/////// Block Validation Model //////
+
+				// Obtenemos la informacion del catalogo actual, de acuerdo al id
+				catalogoActual = catalogoService.obtenerCatalogoID(catalogo.getIdCatalogo());
+				
+				// Validamos que exista la informacion en bd
+				if(catalogoActual == null) {
+					response.put("mensaje", "Error: no se pudo editar el catalogo ID: "
+							.concat("" + catalogo.getIdCatalogo() + "".concat(" no existe en la base de datos!")));
+					return new ResponseEntity<Map<String, Object>>(response, HttpStatus.NOT_FOUND);
+				}
+				
+				// Seteamos la nueva informacion al objeto por la cual se va a actulizar
+				if(catalogo.getNombre() != null) {
+					catalogoActual.setNombre(catalogo.getNombre());
+				}
+				
+				if(catalogo.getDescripcion() != null) {
+					catalogoActual.setDescripcion(catalogo.getDescripcion());
+				}
+				
+				// Validamos que exista el idPadre para buscarlo y setear el objeto
+				if(catalogo.getIdPadre() != null) {
+					catalogoPadre = catalogoService.catalogoPadreONo(true, catalogo.getIdPadre());
+					if(catalogoPadre != null) {
+						catalogoActual.setPadre(catalogoPadre);
+						catalogoActual.setTipo(catalogoPadre.getTipo());
+					} else {
+						response.put("mensaje", "No existe el catalogo padre " + catalogo.getIdPadre().intValue() + ".");
+						return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+					}
+					
+				}
+				if(catalogo.getUsuarioModificacion() != null) {
+					catalogoActual.setUsuarioModificacion(catalogo.getUsuarioModificacion());
+				}
 				
 				/* Mandamos el objeto a modificar */
 				catalogoNuevo = catalogoService.modificarCatalogo(catalogoActual);
@@ -330,8 +322,8 @@ public class CatalogoController {
 			} finally {
 				catalogoActual	= null;
 				catalogoNuevo	= null;
+				catalogoPadre	= null;
 				response 		= null;
-				validar 		= null;
 				errors 			= null;
 			}
 

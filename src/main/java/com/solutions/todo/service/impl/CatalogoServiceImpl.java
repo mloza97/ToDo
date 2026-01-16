@@ -12,6 +12,7 @@ import com.solutions.todo.dao.ICatalogoDao;
 import com.solutions.todo.models.Catalogo;
 import com.solutions.todo.service.ICatalogoService;
 
+
 @Service("catalogoService")
 public class CatalogoServiceImpl implements ICatalogoService{
 
@@ -20,29 +21,26 @@ public class CatalogoServiceImpl implements ICatalogoService{
 	@Autowired
 	ICatalogoDao catalogoDao;
 
-	/**
-	 * Metodo para obtener una lista de catalogo
-	 */
 	@Override
-	public List<Catalogo> obtenerCatalogo() throws Exception {
+	public List<Catalogo> catalogoTree() throws Exception {
 		try {
-			return catalogoDao.findAll();
+			return catalogoDao.catalogoTree();
 		} catch (Exception e) {
 			LOGGER.error( "ERROR UBICACIÓN    :" + CatalogoServiceImpl.class.getCanonicalName());
-			LOGGER.error( "ERROR METODO       :" + "obtenerCatalogo" );
+			LOGGER.error( "ERROR METODO       :" + "catalogoTree" );
 			LOGGER.error( "ERROR MENSAJE      :" + e.getMessage() );
 			LOGGER.error( "ERROR DESCRIPCION  :" , e );
 			throw e;
 		}
 	}
-
+	
 	@Override
-	public List<Catalogo> catalogoTree(Long idPadre) throws Exception {
+	public List<Catalogo> catalogoTreePadre(Long idPadre) throws Exception {
 		try {
-			return catalogoDao.catalogoTree(idPadre);
+			return catalogoDao.catalogoTreePadre(idPadre);
 		} catch (Exception e) {
 			LOGGER.error( "ERROR UBICACIÓN    :" + CatalogoServiceImpl.class.getCanonicalName());
-			LOGGER.error( "ERROR METODO       :" + "catalogoTree" );
+			LOGGER.error( "ERROR METODO       :" + "catalogoTreePadre" );
 			LOGGER.error( "ERROR MENSAJE      :" + e.getMessage() );
 			LOGGER.error( "ERROR DESCRIPCION  :" , e );
 			throw e;
@@ -59,6 +57,19 @@ public class CatalogoServiceImpl implements ICatalogoService{
 		if(catalogo.getClave() != null) {
 			if(catalogoDao.existeClave(catalogo.getClave()) > 0 ) {
 				return "Ya existe un registro con la misma clave.";
+			}
+		}
+		/**
+		 *  Si el registro pertenece a un grupo
+		 *  Se valida que venga el id del grupo al que pertenece
+		 */
+		if(!catalogo.getEsPadre()) {
+			if(catalogo.getIdPadre() == null ) {
+				return "Debes de agregar un idPadre.";
+			}
+		} else {
+			if(catalogo.getTipo() == null ) {
+				return "Debes de agregar a que tipo pertenece el catalogo.";
 			}
 		}
 		
@@ -130,5 +141,23 @@ public class CatalogoServiceImpl implements ICatalogoService{
 			ahora = null;
 		}
 	}
-
+	
+	/**
+	 * Metodo para obtener catalogo sea padre o no
+	 * @Param True = va a buscar los padres
+	 * @Param false = va a buscar los no padres
+	 */
+	@Override
+	public Catalogo catalogoPadreONo(Boolean esPadre, Long idCatalogo) throws Exception {
+		try {
+			return catalogoDao.catalogoPadreONo(esPadre, idCatalogo);
+		}catch(Exception e) {
+			LOGGER.error( "ERROR UBICACIÓN    :" + CatalogoServiceImpl.class.getCanonicalName());
+			LOGGER.error( "ERROR METODO       :" + "catalogoPadreONo" );
+			LOGGER.error( "ERROR MENSAJE      :" + e.getMessage() );
+			LOGGER.error( "ERROR DESCRIPCION  :" , e );
+			throw e;
+		}
+	}
+	
 }
