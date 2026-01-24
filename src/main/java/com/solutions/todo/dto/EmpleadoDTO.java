@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 public class EmpleadoDTO implements Serializable{
 
-	private static final long serialVersionUID = -5837978744185173671L;
+	private static final long serialVersionUID = 1L;
 	
 	private int idEmpleado;
 	@NotNull(message = "no puede estar vacio.")
@@ -21,7 +21,7 @@ public class EmpleadoDTO implements Serializable{
 	private String email;
     private Long idRol;
 	private Boolean licenciaConducir;
-	private boolean activo;	
+	private Boolean activo;	
 	private String usuarioCreacion;
 	private String usuarioModificacion;
 	
@@ -150,10 +150,10 @@ public class EmpleadoDTO implements Serializable{
 	public void setLicenciaConducir(Boolean licenciaConducir) {
 		this.licenciaConducir = licenciaConducir;
 	}
-	public boolean isActivo() {
+	public Boolean isActivo() {
 		return activo;
 	}
-	public void setActivo(boolean activo) {
+	public void setActivo(Boolean activo) {
 		this.activo = activo;
 	}
 	public String getUsuarioCreacion() {

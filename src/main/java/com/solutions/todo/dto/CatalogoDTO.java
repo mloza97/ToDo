@@ -4,9 +4,9 @@ import java.io.Serializable;
 
 import jakarta.validation.constraints.NotNull;
 
-public class CatalogoRequest implements Serializable{
+public class CatalogoDTO implements Serializable{
 	
-	private static final long serialVersionUID = -1305635211184884789L;
+	private static final long serialVersionUID = 1L;
 	
 	private int idCatalogo;
 	@NotNull(message = "no puede estar vacio.")
@@ -22,11 +22,11 @@ public class CatalogoRequest implements Serializable{
     private String usuarioCreacion;
     private String usuarioModificacion;
     
-    public CatalogoRequest() {
+    public CatalogoDTO() {
     	
     };
     
-	public CatalogoRequest(String nombre, String descripcion, String clave, Boolean esPadre, Long idPadre, String usuarioCreacion) {
+	public CatalogoDTO(String nombre, String descripcion, String clave, Boolean esPadre, Long idPadre, String usuarioCreacion) {
 		
 		this.nombre = nombre;
 		this.descripcion = descripcion;
@@ -36,7 +36,7 @@ public class CatalogoRequest implements Serializable{
 		this.usuarioCreacion = usuarioCreacion;
 	}
 	
-	public CatalogoRequest(int idCatalogo, String nombre, String descripcion, String clave, Boolean esPadre, Long idPadre, String usuarioModificacion) {
+	public CatalogoDTO(int idCatalogo, String nombre, String descripcion, String clave, Boolean esPadre, Long idPadre, String usuarioModificacion) {
 		this.idCatalogo = idCatalogo;
 		this.nombre = nombre;
 		this.descripcion = descripcion;

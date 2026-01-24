@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.log4j.Logger;
@@ -22,7 +23,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.solutions.todo.models.Catalogo;
-import com.solutions.todo.dto.CatalogoRequest;
+import com.solutions.todo.dto.CatalogoDTO;
 import com.solutions.todo.service.ICatalogoService;
 import com.solutions.todo.utils.UtilitisService;
 
@@ -132,6 +133,54 @@ public class CatalogoController {
 			lCatalogo  	= null;
 			httpStatus	= null;
 		}
+	}
+	
+	@Operation(summary = "Api que obtiene el catalogo en forma de gerarquia.")
+	@GetMapping("/catalogoGerarquia/{esPadre}")
+	public ResponseEntity<?> catalogoGerarquia(@PathVariable Integer esPadre) {
+		Boolean	padre					= null;
+		List<Catalogo> lCatalogo 		= null;
+		Map<String, Object> response 	= null;
+		HttpStatus httpStatus			= null;
+
+		try {
+			padre = false;
+			response = new HashMap<>();
+			lCatalogo = new ArrayList<Catalogo>();
+			
+			if(esPadre == 1) {
+				padre = true; 
+			}
+
+			lCatalogo = catalogoService.lCatalogoGerarquia(padre);
+
+			if(lCatalogo != null) {
+				response.put("mensaje", "Exitoso.");
+				response.put("catalogo", lCatalogo);
+				httpStatus = HttpStatus.OK;
+			} else {
+				response.put("mensaje", "No hay registros en base de datos.");
+				response.put("catalogo", lCatalogo);
+				httpStatus = HttpStatus.NOT_FOUND;
+			}
+
+			return new ResponseEntity<>(response, httpStatus);
+
+		} catch(Exception e) {
+			LOGGER.error("ERROR UBICACION    :" + CatalogoController.class.getCanonicalName());
+			LOGGER.error("ERROR METODO       :" + "catalogoGerarquia()");
+			LOGGER.error("ERROR MENSAJE      :" + e.getMessage());
+			LOGGER.error("ERROR DESCRIPCION  :", e);
+
+			response.put("mensaje", "Error al hacer la peticion con el servidor, intentelo de nuevo más tarde.");
+			response.put("error", e.getMessage());
+			return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+		} finally {
+			padre 		= null;
+			response 	= null;
+			lCatalogo  	= null;
+			httpStatus	= null;
+		}
 
 	}
 	
@@ -143,7 +192,7 @@ public class CatalogoController {
 	@Operation(summary = "Api que guarda la informacion de un catalogo.")
 	@PostMapping("/guardar")
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<?> guardarCatalogo(@Valid @RequestBody CatalogoRequest catalogoRequest, BindingResult result) {
+	public ResponseEntity<?> guardarCatalogo(@Valid @RequestBody CatalogoDTO catalogoRequest, BindingResult result) {
 
 		Catalogo catalogoNuevo 			= null;
 		Catalogo catalogo 				= null;
@@ -238,7 +287,7 @@ public class CatalogoController {
 		@Operation(summary = "Api que modifica la informacion de un catalogo.")
 		@PutMapping("/modificar")
 		@ResponseStatus(HttpStatus.OK)
-		public ResponseEntity<?> modificarCatalogo(@Valid @RequestBody CatalogoRequest catalogo, BindingResult result) {
+		public ResponseEntity<?> modificarCatalogo(@Valid @RequestBody CatalogoDTO catalogo, BindingResult result) {
 
 			Catalogo catalogoActual 		= null;
 			Catalogo catalogoNuevo	 		= null;
@@ -264,7 +313,7 @@ public class CatalogoController {
 					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 				}
 
-				/////// Block Validation Model //////
+				/////// End Block Validation Model //////
 
 				// Obtenemos la informacion del catalogo actual, de acuerdo al id
 				catalogoActual = catalogoService.obtenerCatalogoID(catalogo.getIdCatalogo());
@@ -277,11 +326,11 @@ public class CatalogoController {
 				}
 				
 				// Seteamos la nueva informacion al objeto por la cual se va a actulizar
-				if(catalogo.getNombre() != null) {
+				if(catalogo.getNombre() != null && !Objects.equals(catalogo.getNombre(), catalogoActual.getNombre())) {
 					catalogoActual.setNombre(catalogo.getNombre());
 				}
 				
-				if(catalogo.getDescripcion() != null) {
+				if(catalogo.getDescripcion() != null && !Objects.equals(catalogo.getDescripcion(), catalogoActual.getDescripcion())) {
 					catalogoActual.setDescripcion(catalogo.getDescripcion());
 				}
 				
@@ -297,7 +346,7 @@ public class CatalogoController {
 					}
 					
 				}
-				if(catalogo.getUsuarioModificacion() != null) {
+				if(catalogo.getUsuarioModificacion() != null && !Objects.equals(catalogo.getUsuarioModificacion(), catalogoActual.getUsuarioModificacion())) {
 					catalogoActual.setUsuarioModificacion(catalogo.getUsuarioModificacion());
 				}
 				

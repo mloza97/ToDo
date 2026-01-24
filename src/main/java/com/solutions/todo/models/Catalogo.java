@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -59,7 +60,7 @@ public class Catalogo implements Serializable{
 	private Boolean esPadre;
 
 	// Relación recursiva: muchos hijos → un padre
-	@JsonIgnore
+	@JsonIgnoreProperties({"idCatalogo", "clave", "nombre", "tipo", "hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_padre")
     private Catalogo idPadre;

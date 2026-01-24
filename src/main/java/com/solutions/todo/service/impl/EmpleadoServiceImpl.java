@@ -2,6 +2,7 @@ package com.solutions.todo.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.solutions.todo.dao.IEmpleadoDao;
+import com.solutions.todo.dto.EmpleadoDTO;
 import com.solutions.todo.models.Empleado;
 import com.solutions.todo.service.IEmpleadoService;
 
@@ -57,20 +59,38 @@ public class EmpleadoServiceImpl implements IEmpleadoService{
 	 */
 	@Override
 	@Transactional(readOnly = true)
-	public String validar(Empleado empleado) {
-		// Validar que no se repita el numero de telefono en mas de un empleado
-		if(empleado.getTelefono() != null) {
-			if(empleadoDao.existeTelefono(empleado.getTelefono().toString()) > 0 ) {
-				return "Ya existe un empleado con el mismo numero de telefono.";
+	public String validar(Empleado empleadoMod, Empleado empleadoAnt, Integer op) {
+		// Si es op = 1 es insert
+		if(op == 1) {
+			// Validar que no se repita el numero de telefono en mas de un empleado
+			if(empleadoMod.getTelefono() != null) {
+				if(empleadoDao.existeTelefono(empleadoMod.getTelefono().toString()) > 0 ) {
+					return "Ya existe un empleado con el mismo numero de telefono.";
+				}
+			}
+			
+			// Validar que no se repita el email en mas de un empleado
+			if(empleadoMod.getEmail() != null) {
+				if(empleadoDao.existeEmail(empleadoMod.getEmail().toString()) > 0 ) {
+					return "Ya existe un empleado con el mismo email.";
+				}
+			}
+		} else {
+			// Validar que no se repita el numero de telefono en mas de un empleado
+			if(empleadoMod.getTelefono() != null && !Objects.equals(empleadoMod.getTelefono(), empleadoAnt.getTelefono())) {
+				if(empleadoDao.existeTelefono(empleadoMod.getTelefono().toString()) > 0 ) {
+					return "Ya existe un empleado con el mismo numero de telefono.";
+				}
+			}
+			
+			// Validar que no se repita el email en mas de un empleado
+			if(empleadoMod.getEmail() != null && !Objects.equals(empleadoMod.getEmail(), empleadoAnt.getEmail())) {
+				if(empleadoDao.existeEmail(empleadoMod.getEmail().toString()) > 0 ) {
+					return "Ya existe un empleado con el mismo email.";
+				}
 			}
 		}
 		
-		// Validar que no se repita el email en mas de un empleado
-		if(empleado.getEmail() != null) {
-			if(empleadoDao.existeEmail(empleado.getEmail().toString()) > 0 ) {
-				return "Ya existe un empleado con el mismo email.";
-			}
-		}
 		
 		return "Exito";
 	}

@@ -2,6 +2,7 @@ package com.solutions.todo.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,25 +58,38 @@ public class ClienteServiceImpl implements IClienteService{
 	 */
 	@Override
 	@Transactional(readOnly = true)
-	public String validar(Cliente cliente) {
-		// Es necesario la direccion de facturacion
-		if(cliente.getDireccionFacturacion() == null || cliente.getDireccionFacturacion().equals(null)) {
-			return "El cliente debe de tener una direccion de facturacion.";
-		}
+	public String validar(Cliente clienteNuv, Cliente clienteAnt, Integer op) {
 		
-		// Validar que no se repita el numero de telefono en mas de un cliente
-		if(cliente.getTelefono() != null) {
-			if(clientesDao.existeTelefono(cliente.getTelefono().toString()) > 0 ) {
-				return "Ya existe un cliente con el mismo numero de telefono.";
-			}
-		}
-		
-		// Validar que no se repita el email en mas de un cliente
-		if(cliente.getEmail() != null) {
-			if(clientesDao.existeEmail(cliente.getEmail().toString()) > 0 ) {
-				return "Ya existe un cliente con el mismo email.";
-			}
-		}
+		// Si es op = 1 es insert
+				if(op == 1) {
+					// Validar que no se repita el numero de telefono en mas de un cliente
+					if(clienteNuv.getTelefono() != null) {
+						if(clientesDao.existeTelefono(clienteNuv.getTelefono().toString()) > 0 ) {
+							return "Ya existe un cliente con el mismo numero de telefono.";
+						}
+					}
+					
+					// Validar que no se repita el email en mas de un cliente
+					if(clienteNuv.getEmail() != null) {
+						if(clientesDao.existeEmail(clienteNuv.getEmail().toString()) > 0 ) {
+							return "Ya existe un cliente con el mismo email.";
+						}
+					}
+				} else {
+					// Validar que no se repita el numero de telefono en mas de un cliente
+					if(clienteNuv.getTelefono() != null && !Objects.equals(clienteNuv.getTelefono(), clienteAnt.getTelefono())) {
+						if(clientesDao.existeTelefono(clienteNuv.getTelefono().toString()) > 0 ) {
+							return "Ya existe un cliente con el mismo numero de telefono.";
+						}
+					}
+					
+					// Validar que no se repita el email en mas de un cliente
+					if(clienteNuv.getEmail() != null && !Objects.equals(clienteNuv.getEmail(), clienteAnt.getEmail())) {
+						if(clientesDao.existeEmail(clienteNuv.getEmail().toString()) > 0 ) {
+							return "Ya existe un cliente con el mismo email.";
+						}
+					}
+				}
 		
 		return "Exito";
 	}

@@ -9,10 +9,10 @@ import com.solutions.todo.models.Empleado;
 @Repository
 public interface IEmpleadoDao extends JpaRepository<Empleado, Integer>{
 	
-	@Query(value = "SELECT COUNT(*) FROM Empleado WHERE Telefono = ?1", nativeQuery = true)
+	@Query(value = "SELECT COUNT(*) FROM Empleados WHERE Telefono = ?1", nativeQuery = true)
 	public int existeTelefono(String telefono);
 
-	@Query(value = "SELECT COUNT(*) FROM Empleado WHERE mail = ?1", nativeQuery = true)
+	@Query(value = "SELECT COUNT(*) FROM Empleados WHERE mail = ?1", nativeQuery = true)
 	public int existeEmail(String email);
 
 }

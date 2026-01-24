@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.log4j.Logger;
@@ -32,7 +33,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @CrossOrigin("*")
-@RequestMapping("/empelados")
+@RequestMapping("/empleados")
 public class EmpleadoController {
 	/**
 	 * Constante de JSON
@@ -196,7 +197,7 @@ public class EmpleadoController {
 			}
 			
 			// Validamos con las reglas internas para agregar un empleado
-			validar = empleadosService.validar(empleado);
+			validar = empleadosService.validar(empleado, null, 1);
 			if (!validar.equals("Exito")) {
 				response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
 				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
@@ -238,26 +239,31 @@ public class EmpleadoController {
 	 * @return ResponseEntity<?> retorna un objeto
 	 */
 	@Operation(summary = "Api que modifica la informacion de un empleado.")
-	@PutMapping("/modificar/{id}")
+	@PutMapping("/modificar")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<?> modificarEmpleado(@Valid @RequestBody EmpleadoDTO empleado, BindingResult result) {
 		
 		Empleado empleadoActual 		= null;
 		Empleado empleadoNuevo 			= null;
+		Empleado empleadoAnt 			= null;
 		Map<String, Object> response 	= null;
 		String validar 					= null;
 		List<String> errors 			= null;
+		Boolean valido					= null; 
 
 		try {
 			empleadoActual = new Empleado();
 			empleadoNuevo = new Empleado();
+			empleadoAnt = new Empleado();
 			response = new HashMap<>();
 			errors = new ArrayList<>();
 			validar = null;
+			valido = false;
 
 			// Obtenemos la informacion del empleado actual, de acuerdo al id
 			empleadoActual = empleadosService.obtenerEmpleadoID(empleado.getIdEmpleado());
-
+			// Guardamos el empleadoActual en empleadoAnt por si se ocupa, ya que el empleadoActual se actualizara el objeto
+			empleadoAnt = empleadoActual;
 			// Validamos que exista el empleado
 			if (empleadoActual == null) {
 				response.put("mensaje", "Error: no se pudo editar el empleado ID: "
@@ -266,26 +272,34 @@ public class EmpleadoController {
 			}
 
 			// Mapeamos la informacion del dto al entity
-			if (empleado.getNombre() != null) {
+			if (empleado.getNombre() != null && !Objects.equals(empleado.getNombre(), empleadoActual.getNombre())) {
 				empleadoActual.setNombre(empleado.getNombre());
 			}
-			if (empleado.getApellidoP() != null) {
+			if (empleado.getApellidoP() != null && !Objects.equals(empleado.getApellidoP(), empleadoActual.getApellidoP())) {
 				empleadoActual.setApellidoP(empleado.getApellidoP());
 			}
-			if (empleado.getNss() != null) {
+			if (empleado.getApellidoM() != null && !Objects.equals(empleado.getApellidoM(), empleadoActual.getApellidoM())) {
+				empleadoActual.setApellidoM(empleado.getApellidoM());
+			}
+			if (empleado.getNss() != null && !Objects.equals(empleado.getNss(), empleadoActual.getNss())) {
 				empleadoActual.setNss(empleado.getNss());
 			}
-			if (empleado.getTelefono() != null) {
+			if (empleado.getTelefono() != null && !Objects.equals(empleado.getTelefono(), empleadoActual.getTelefono())) {
 				empleadoActual.setTelefono(empleado.getTelefono());
+				valido = true;
 			}
-			if (empleado.getEmail() != null) {
+			if (empleado.getEmail() != null && !Objects.equals(empleado.getEmail(), empleadoActual.getEmail())) {
 				empleadoActual.setEmail(empleado.getEmail());
+				valido = true;
 			}
-			if(empleado.getLicenciaConducir() != null) {
+			if(empleado.getLicenciaConducir() != null && !Objects.equals(empleado.getLicenciaConducir(), empleadoActual.getLicenciaConducir())) {
 				empleadoActual.setLicenciaConducir(empleado.getLicenciaConducir());
 			}
+			
+			if(empleado.isActivo() != null && !Objects.equals(empleado.isActivo(), empleadoActual.isActivo()))
 			empleadoActual.setActivo(empleado.isActivo());
-			if (empleado.getUsuarioModificacion() != null) {
+			
+			if (empleado.getUsuarioModificacion() != null && !Objects.equals(empleado.getUsuarioModificacion(), empleadoActual.getUsuarioModificacion())) {
 				empleadoActual.setUsuarioModificacion(empleado.getUsuarioModificacion());
 			}
 
@@ -300,13 +314,14 @@ public class EmpleadoController {
 				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 			}
 
-			validar = empleadosService.validar(empleadoActual);
-
-			if (!validar.equals("Exito")) {
-				response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
-				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+			if(valido) {
+				validar = empleadosService.validar(empleadoActual, empleadoAnt, 2);
+	
+				if (!validar.equals("Exito")) {
+					response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
+					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+				}
 			}
-			/////// Block Validation Model //////
 
 			/* Mandamos el objeto a modificar */
 			empleadoNuevo = empleadosService.modificarEmpleado(empleadoActual);
@@ -329,9 +344,11 @@ public class EmpleadoController {
 		} finally {
 			empleadoActual 	= null;
 			empleadoNuevo 	= null;
+			empleadoAnt 	= null;
 			response 		= null;
 			validar 		= null;
 			errors 			= null;
+			valido			= null;
 		}
 
 	}

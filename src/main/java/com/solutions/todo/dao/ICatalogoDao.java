@@ -50,5 +50,10 @@ public interface ICatalogoDao extends JpaRepository<Catalogo,Integer>{
 			+ "AND id_catalogo = ?2", nativeQuery = true)
 	public Catalogo catalogoPadreONo(Boolean esPadre, Long idCatalogo);
 	
+	@Query(value = "SELECT id_catalogo, nombre, descripcion, clave, tipo, id_padre, es_padre, usuario_creacion, fecha_creacion, usuario_modificacion, fecha_modificacion \n"
+			+ "FROM public.catalogos \n"
+			+ "WHERE es_padre = ?1\n", nativeQuery = true)
+	public List<Catalogo> lCatalogoGerarquia(Boolean esPadre);
+	
 	
 }

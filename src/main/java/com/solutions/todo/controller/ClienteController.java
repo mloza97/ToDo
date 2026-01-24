@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.log4j.Logger;
@@ -164,7 +165,7 @@ public class ClienteController {
 				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 			}
 
-			validar = clientesService.validar(cliente);
+			validar = clientesService.validar(cliente, null, 1);
 			if (!validar.equals("Exito")) {
 				response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
 				return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
@@ -209,19 +210,26 @@ public class ClienteController {
 
 			Cliente clienteActual 			= null;
 			Cliente clienteNuevo	 		= null;
+			Cliente clienteAnt		 		= null;
 			Map<String, Object> response 	= null;
 			String validar 					= null;
 			List<String> errors 			= null;
+			Boolean valido					= null; 
 
 			try {
 				clienteActual = new Cliente();
 				clienteNuevo = new Cliente();
+				clienteAnt = new Cliente();
 				response = new HashMap<>();
 				errors 	= new ArrayList<>();
 				validar = null;
+				valido = false;
 
 				// Obtenemos la informacion del cliente actual, de acuerdo al id
 				clienteActual = clientesService.obtenerClienteID(id);
+				
+				// Guardamos el clienteActual en clienteAnt por si se ocupa, ya que el clienteActual se actualizara el objeto
+				clienteAnt = clienteActual;
 				
 				if(clienteActual == null) {
 					response.put("mensaje", "Error: no se pudo editar el cliente ID: "
@@ -229,26 +237,32 @@ public class ClienteController {
 					return new ResponseEntity<Map<String, Object>>(response, HttpStatus.NOT_FOUND);
 				}
 				
-				if(cliente.getNombre() != null) {
+				if(cliente.getNombre() != null && !Objects.equals(cliente.getNombre(), clienteActual.getNombre())) {
 					clienteActual.setNombre(cliente.getNombre());
 				}
-				if(cliente.getApellidoP() != null) {
+				if(cliente.getApellidoP() != null && !Objects.equals(cliente.getApellidoP(), clienteActual.getApellidoP())) {
 					clienteActual.setApellidoP(cliente.getApellidoP());
 				}
-				if(cliente.getDireccionFacturacion() != null) {
-					clienteActual.setDireccionFacturacion(cliente.getDireccionFacturacion());
+				if(cliente.getDireccionFacturacion() != null && !Objects.equals(cliente.getDireccionFacturacion(), clienteActual.getDireccionFacturacion())) {
+					clienteActual.setDireccionFacturacion(cliente.getDireccionFacturacion()); 
+				} else {
+					response.put("mensaje", "'El cliente debe de tener una direccion de facturacion.'");
+					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 				}
-				if(cliente.getTelefono() != null) {
+				if(cliente.getTelefono() != null && !Objects.equals(cliente.getTelefono(), clienteActual.getTelefono())) {
 					clienteActual.setTelefono(cliente.getTelefono());
+					valido = true; 
 				}
-				if(cliente.getEmail() != null) {
+				if(cliente.getEmail() != null && !Objects.equals(cliente.getEmail(), clienteActual.getEmail())) {
 					clienteActual.setEmail(cliente.getEmail());
+					valido = true; 
 				}
-				if(cliente.getUsuarioModificacion() != null) {
+				if(cliente.getUsuarioModificacion() != null && !Objects.equals(cliente.getUsuarioModificacion(), clienteActual.getUsuarioModificacion())) {
 					clienteActual.setUsuarioModificacion(cliente.getUsuarioModificacion());
 				}
-				
-				clienteActual.setActivo(cliente.getActivo());
+				if(cliente.getActivo() != null && !Objects.equals(cliente.getActivo(), clienteActual.getActivo())) {
+					clienteActual.setActivo(cliente.getActivo());
+				}
 				
 			    /////// Start Block Validation Model //////
 				if (result.hasErrors()) {
@@ -260,12 +274,14 @@ public class ClienteController {
 					response.put("errors", errors);
 					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 				}
-
-				validar = clientesService.validar(clienteActual);
 				
-				if (!validar.equals("Exito")) {
-					response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
-					return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+				if(valido) {
+					validar = clientesService.validar(clienteActual, clienteAnt, 2);
+					
+					if (!validar.equals("Exito")) {
+						response.put("errors", "'No se puede realizar la peticion porque: '" + validar);
+						return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+					}
 				}
 				/////// Block Validation Model //////
 				
@@ -290,9 +306,11 @@ public class ClienteController {
 			} finally {
 				clienteActual	= null;
 				clienteNuevo	= null;
+				clienteAnt 		= null;
 				response 		= null;
 				validar 		= null;
 				errors 			= null;
+				valido			= null;
 			}
 
 		}

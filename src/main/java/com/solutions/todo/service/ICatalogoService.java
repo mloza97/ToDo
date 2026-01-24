@@ -12,5 +12,6 @@ public interface ICatalogoService {
 	Catalogo guardarCatalogo(Catalogo catalogo) throws Exception;
 	Catalogo modificarCatalogo(Catalogo catalogo) throws Exception;
 	Catalogo catalogoPadreONo(Boolean esPadre, Long idCatalogo) throws Exception;
+	List<Catalogo> lCatalogoGerarquia(Boolean esPadre) throws Exception;
 	
 }

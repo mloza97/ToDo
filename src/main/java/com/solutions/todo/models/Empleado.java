@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,7 +27,7 @@ import jakarta.validation.constraints.NotNull;
 @Table(name = "Empleados")
 public class Empleado implements Serializable{
 
-	private static final long serialVersionUID = -5429530149740870874L;
+	private static final long serialVersionUID = 1L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -55,16 +56,16 @@ public class Empleado implements Serializable{
 	@Column(name = "mail", nullable = false)
 	private String email;
 	
-	@JsonIgnore
+	@JsonIgnoreProperties({"idCatalogo", "clave", "nombre", "tipo", "hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_rol")
+    @JoinColumn(name = "rol_id")
     private Catalogo idRol;
 
 	@Column(name = "licencia_conducir")
 	private Boolean licenciaConducir;
 	
 	@Column(name = "activo")
-	private boolean activo;	
+	private Boolean activo;	
 
 	@Column(name = "usuario_creacion")
 	private String usuarioCreacion;
@@ -179,11 +180,11 @@ public class Empleado implements Serializable{
 		this.licenciaConducir = licenciaConducir;
 	}
 
-	public boolean isActivo() {
+	public Boolean isActivo() {
 		return activo;
 	}
 
-	public void setActivo(boolean activo) {
+	public void setActivo(Boolean activo) {
 		this.activo = activo;
 	}
 

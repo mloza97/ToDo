@@ -55,7 +55,7 @@ public class Cliente implements Serializable{
 	private LocalDateTime fechaRegistro;
 
 	@Column(name = "activo")
-	private boolean activo;
+	private Boolean activo;
 
 	@Column(name = "usuario_creacion")
 	private String usuarioCreacion;
@@ -132,11 +132,11 @@ public class Cliente implements Serializable{
 		this.email = email;
 	}
 
-	public boolean getActivo() {
+	public Boolean getActivo() {
 		return activo;
 	}
 
-	public void setActivo(boolean activo) {
+	public void setActivo(Boolean activo) {
 		this.activo = activo;
 	}
 

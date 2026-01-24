@@ -144,8 +144,8 @@ public class CatalogoServiceImpl implements ICatalogoService{
 	
 	/**
 	 * Metodo para obtener catalogo sea padre o no
-	 * @Param True = va a buscar los padres
-	 * @Param false = va a buscar los no padres
+	 * @Param esPadre | True = va a buscar los padres | False = va a buscar los no padres
+	 * @Param idCatalogo = id del registro
 	 */
 	@Override
 	public Catalogo catalogoPadreONo(Boolean esPadre, Long idCatalogo) throws Exception {
@@ -154,6 +154,23 @@ public class CatalogoServiceImpl implements ICatalogoService{
 		}catch(Exception e) {
 			LOGGER.error( "ERROR UBICACIÓN    :" + CatalogoServiceImpl.class.getCanonicalName());
 			LOGGER.error( "ERROR METODO       :" + "catalogoPadreONo" );
+			LOGGER.error( "ERROR MENSAJE      :" + e.getMessage() );
+			LOGGER.error( "ERROR DESCRIPCION  :" , e );
+			throw e;
+		}
+	}
+	
+	/**
+	 * Metodo para obtener catalogo por gerarquia sea padre o no
+	 * @Param True = va a buscar los padres | false = va a buscar los no padres
+	 */
+	@Override
+	public List<Catalogo> lCatalogoGerarquia(Boolean esPadre) throws Exception {
+		try {
+			return catalogoDao.lCatalogoGerarquia(esPadre);
+		}catch(Exception e) {
+			LOGGER.error( "ERROR UBICACIÓN    :" + CatalogoServiceImpl.class.getCanonicalName());
+			LOGGER.error( "ERROR METODO       :" + "lCatalogoGerarquia" );
 			LOGGER.error( "ERROR MENSAJE      :" + e.getMessage() );
 			LOGGER.error( "ERROR DESCRIPCION  :" , e );
 			throw e;
